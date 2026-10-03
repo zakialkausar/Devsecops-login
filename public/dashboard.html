@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - DevSecOps</title>
+</head>
+<body>
+
+    <h1>Dashboard</h1>
+
+    <p id="welcome">Memuat...</p>
+
+    <a href="/logout">Logout</a>
+
+    <script>
+        fetch("/api/session")
+            .then(response => {
+                if (!response.ok) {
+                    window.location.href = "/login.html";
+                    return;
+                }
+
+                return response.json();
+            })
+            .then(data => {
+                if (data) {
+                    document.getElementById("welcome").textContent =
+                        "Selamat datang, " + data.username + "!";
+                }
+            })
+            .catch(() => {
+                window.location.href = "/login.html";
+            });
+    </script>
+
+</body>
+</html>
