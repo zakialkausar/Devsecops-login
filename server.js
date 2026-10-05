@@ -1,151 +1,63 @@
-const express = require("express");
-const session = require("express-session");
-const bcrypt = require("bcrypt");
-const sqlite3 = require("sqlite3").verbose();
+require('dotenv').config();
+const express = require('express');
+const bcrypt = require('bcrypt');
+const jwt = require('jwt-simple'); // atau 'jsonwebtoken'
+const cookieParser = require('cookie-parser');
+const cors = require('cors');
+const helmet = require('helmet');
 
 const app = express();
-const PORT = 3000;
 
-// Database
-const db = new sqlite3.Database("./database/users.db");
+// 1. Amankan Header HTTP dengan Helmet
+app.use(helmet());
 
-// Middleware
-app.use(express.urlencoded({ extended: true }));
+// 2. Perbaiki CORS (Membatasi origin tertentu, bukan '*')
+app.use(cors({
+  origin: 'http://localhost:3000',
+  credentials: true
+}));
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-// Security headers
-app.disable("x-powered-by");
+// Database dummy
+const users = [];
 
-app.use((req, res, next) => {
-    res.setHeader(
-        "Content-Security-Policy",
-        "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:;"
-    );
-
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("X-Frame-Options", "DENY");
-    res.setHeader("Referrer-Policy", "no-referrer");
-
-    next();
+// Route Register (Menggunakan Bcrypt, bukan Plaintext/MD5)
+app.post('/register', async (req, res) => {
+  const { username, password } = req.body;
+  
+  // Hash password dengan salt round 10
+  const hashedPassword = await bcrypt.hash(password, 10);
+  users.push({ username, password: hashedPassword });
+  
+  res.status(201).json({ message: 'User berhasil didaftarkan' });
 });
 
-// Session
-app.use(
-    session({
-        secret: process.env.SESSION_SECRET,
-        resave: false,
-        saveUninitialized: false,
-        cookie: {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 1000 * 60 * 30
-        }
-    })
-);
+// Route Login
+app.post('/login', async (req, res) => {
+  const { username, password } = req.body;
+  const user = users.find(u => u.username === username);
 
-// Static files
-app.use(express.static("public"));
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ message: 'Kredensial salah' });
+  }
 
-// Membuat tabel users
-db.run(`
-    CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT UNIQUE NOT NULL,
-        password TEXT NOT NULL
-    )
-`);
+  // Gunakan JWT_SECRET dari environment variable
+  const token = jwt.encode({ username: user.username }, process.env.JWT_SECRET);
 
-// Halaman utama
-app.get("/", (req, res) => {
-    res.redirect("/login.html");
+  // Set Cookie dengan flag keamanan lengkap
+  res.cookie('token', token, {
+    httpOnly: true, // Mencegah akses via XSS
+    secure: process.env.NODE_ENV === 'production', // Hanya HTTPS
+    sameSite: 'strict', // Mencegah CSRF
+    maxAge: 3600000 // 1 jam
+  });
+
+  res.json({ message: 'Login berhasil' });
 });
 
-// Registrasi
-app.post("/register", async (req, res) => {
-    const { username, password } = req.body;
-
-    if (!username || !password) {
-        return res.send("Username dan password wajib diisi.");
-    }
-
-    try {
-        const hashedPassword = await bcrypt.hash(password, 12);
-
-        db.run(
-            "INSERT INTO users (username, password) VALUES (?, ?)",
-            [username, hashedPassword],
-            function (err) {
-                if (err) {
-                    return res.send("Username sudah digunakan.");
-                }
-
-                res.redirect("/login.html");
-            }
-        );
-    } catch (error) {
-        res.status(500).send("Terjadi kesalahan server.");
-    }
-});
-
-// Login
-app.post("/login", (req, res) => {
-    const { username, password } = req.body;
-
-    if (!username || !password) {
-        return res.send("Username dan password wajib diisi.");
-    }
-
-    db.get(
-        "SELECT * FROM users WHERE username = ?",
-        [username],
-        async (err, user) => {
-            if (err) {
-                return res.status(500).send("Terjadi kesalahan database.");
-            }
-
-            if (!user) {
-                return res.send("Username atau password salah.");
-            }
-
-            const passwordMatch = await bcrypt.compare(
-                password,
-                user.password
-            );
-
-            if (!passwordMatch) {
-                return res.send("Username atau password salah.");
-            }
-
-            req.session.userId = user.id;
-            req.session.username = user.username;
-
-            res.redirect("/dashboard.html");
-        }
-    );
-});
-
-// Memeriksa session
-app.get("/api/session", (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).json({
-            authenticated: false
-        });
-    }
-
-    res.json({
-        authenticated: true,
-        username: req.session.username
-    });
-});
-
-// Logout
-app.get("/logout", (req, res) => {
-    req.session.destroy(() => {
-        res.redirect("/login.html");
-    });
-});
-
-app.listen(PORT, () => {
-    console.log(`Server berjalan di http://localhost:${PORT}`);
+app.listen(process.env.PORT || 3000, () => {
+  console.log(`Server berjalan di port ${process.env.PORT || 3000}`);
 });
