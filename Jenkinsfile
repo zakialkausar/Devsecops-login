@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        sonarQube 'SonarScanner'
+    }
+
     stages {
 
         stage('Checkout') {
@@ -18,6 +22,14 @@ pipeline {
         stage('Test') {
             steps {
                 bat 'npm test'
+            }
+        }
+
+        stage('SonarQube SAST') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    bat 'sonar-scanner'
+                }
             }
         }
     }
