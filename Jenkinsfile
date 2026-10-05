@@ -23,8 +23,14 @@ pipeline {
 
         stage('SonarQube SAST') {
             steps {
-                withSonarQubeEnv('SonarQube') {
-                    bat 'sonar-scanner'
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        withEnv(["PATH+SONAR=${scannerHome}\\bin"]) {
+                            bat 'sonar-scanner.bat'
+                        }
+                    }
                 }
             }
         }
