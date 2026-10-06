@@ -4,3 +4,4 @@ database/*.db
 .env.*
 !.env.example
 npm-debug.log*
+coverage/

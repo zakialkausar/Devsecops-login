@@ -58,6 +58,10 @@ app.post('/login', async (req, res) => {
   res.json({ message: 'Login berhasil' });
 });
 
-app.listen(process.env.PORT || 3000, () => {
-  console.log(`Server berjalan di port ${process.env.PORT || 3000}`);
-});
+if (require.main === module) {
+    app.listen(3000, () => {
+        console.log("Server berjalan di http://localhost:3000");
+    });
+}
+
+module.exports = app;
