@@ -4,8 +4,9 @@ form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     const formData = new FormData(form);
+    const endpoint = form.getAttribute('action');
 
-    const response = await fetch('/login', {
+    const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -19,8 +20,13 @@ form.addEventListener('submit', async (event) => {
     const data = await response.json();
 
     if (response.ok) {
-        window.location.href = '/dashboard.html';
+        if (endpoint === '/register') {
+            alert('Registrasi berhasil. Silakan login.');
+            window.location.href = '/login.html';
+        } else {
+            window.location.href = '/dashboard.html';
+        }
     } else {
-        alert(data.message || 'Login gagal');
+        alert(data.message || 'Permintaan gagal');
     }
 });
