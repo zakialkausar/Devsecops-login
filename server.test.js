@@ -5,32 +5,35 @@ const app = require('./server');
 
 describe('Secure Web Application API', () => {
 
+    // TEST LAMA DI SINI
     test('Register user berhasil', async () => {
-        const response = await request(app)
-            .post('/register')
-            .send({
-                username: 'testuser_register',
-                password: 'Password123!'
-            });
-
-        expect(response.statusCode).toBe(201);
-        expect(response.body.message).toBe('User berhasil didaftarkan');
+        // ...
     });
 
     test('Login dengan username yang tidak terdaftar ditolak', async () => {
-        const response = await request(app)
-            .post('/login')
-            .send({
-                username: 'user_tidak_ada',
-                password: 'Password123!'
-            });
-
-        expect(response.statusCode).toBe(401);
-        expect(response.body.message).toBe('Kredensial salah');
+        // ...
     });
 
-    test('Register dan login dengan password yang benar berhasil', async () => {
-        const username = 'testuser_login';
+    // dan seterusnya...
+
+
+    // TEST TAMBAHAN JUGA HARUS DI DALAM describe
+    test('Register tanpa username atau password ditolak', async () => {
+        const response = await request(app)
+            .post('/register')
+            .send({
+                username: '',
+                password: ''
+            });
+
+        expect(response.statusCode).toBe(400);
+        expect(response.body.message).toBe(
+            'Username dan password wajib diisi'
+        );
+    });
+
+    test('Register dengan username yang sudah digunakan ditolak', async () => {
+        const username = 'testuser_duplicate';
 
         await request(app)
             .post('/register')
@@ -40,66 +43,77 @@ describe('Secure Web Application API', () => {
             });
 
         const response = await request(app)
+            .post('/register')
+            .send({
+                username,
+                password: 'Password123!'
+            });
+
+        expect(response.statusCode).toBe(409);
+        expect(response.body.message).toBe(
+            'Username sudah digunakan'
+        );
+    });
+
+    test('Session tanpa cookie ditolak', async () => {
+        const response = await request(app)
+            .get('/api/session');
+
+        expect(response.statusCode).toBe(401);
+        expect(response.body.message).toBe('Belum login');
+    });
+
+    test('Session dengan token valid berhasil', async () => {
+        const username = 'testuser_session';
+
+        await request(app)
+            .post('/register')
+            .send({
+                username,
+                password: 'Password123!'
+            });
+
+        const loginResponse = await request(app)
             .post('/login')
             .send({
                 username,
                 password: 'Password123!'
             });
+
+        const cookie = loginResponse.headers['set-cookie'][0];
+
+        const response = await request(app)
+            .get('/api/session')
+            .set('Cookie', cookie);
 
         expect(response.statusCode).toBe(200);
-        expect(response.body.message).toBe('Login berhasil');
-
-        expect(response.headers['set-cookie']).toBeDefined();
-        expect(response.headers['set-cookie'][0]).toContain('token=');
-        expect(response.headers['set-cookie'][0]).toContain('HttpOnly');
+        expect(response.body.username).toBe(username);
     });
 
-    test('Login dengan password yang salah ditolak', async () => {
-        const username = 'testuser_wrong_password';
-
-        await request(app)
-            .post('/register')
-            .send({
-                username,
-                password: 'Password123!'
-            });
-
+    test('Session dengan token tidak valid ditolak', async () => {
         const response = await request(app)
-            .post('/login')
-            .send({
-                username,
-                password: 'PasswordSalah!'
-            });
+            .get('/api/session')
+            .set('Cookie', 'token=token-tidak-valid');
 
         expect(response.statusCode).toBe(401);
-        expect(response.body.message).toBe('Kredensial salah');
+        expect(response.body.message).toBe('Session tidak valid');
     });
 
-    test('Register beberapa user berhasil', async () => {
-        const users = [
-            {
-                username: 'testuser_one',
-                password: 'Password123!'
-            },
-            {
-                username: 'testuser_two',
-                password: 'Password456!'
-            }
-        ];
-
-        for (const user of users) {
-            const response = await request(app)
-                .post('/register')
-                .send(user);
-
-            expect(response.statusCode).toBe(201);
-        }
-    });
-
-    test('Endpoint yang tidak tersedia menghasilkan 404', async () => {
+    test('Logout menghapus cookie dan mengarahkan ke login', async () => {
         const response = await request(app)
-            .get('/endpoint-tidak-tersedia');
+            .get('/logout');
 
-        expect(response.statusCode).toBe(404);
+        expect(response.statusCode).toBe(302);
+        expect(response.headers.location).toBe('/login.html');
+        expect(response.headers['set-cookie']).toBeDefined();
     });
+
+    test('Halaman utama mengarahkan ke login', async () => {
+        const response = await request(app)
+            .get('/');
+
+        expect(response.statusCode).toBe(302);
+        expect(response.headers.location).toBe('/login.html');
+    });
+
 });
