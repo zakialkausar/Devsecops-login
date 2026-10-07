@@ -6,7 +6,7 @@ const jwt = require('jwt-simple');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const helmet = require('helmet');
-const path = require('path');
+const path = require('node:path');
 
 const app = express();
 
@@ -60,8 +60,8 @@ app.post('/register', async (req, res) => {
         });
     }
 
-    const existingUser = users.find(
-        user => user.username === username
+    const existingUser = users.some(
+    user => user.username === username
     );
 
     if (existingUser) {
@@ -139,7 +139,7 @@ app.get('/api/session', (req, res) => {
         res.status(200).json({
             username: user.username
         });
-    } catch (error) {
+    } catch {
         res.status(401).json({
             message: 'Session tidak valid'
         });
