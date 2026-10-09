@@ -1,6 +1,7 @@
 require('dotenv').config();
 
 const express = require('express');
+const crypto = require('node:crypto');
 const bcrypt = require('bcrypt');
 const jwt = require('jwt-simple');
 const cookieParser = require('cookie-parser');
@@ -20,6 +21,7 @@ app.use(
                 defaultSrc: ["'self'"],
                 scriptSrc: ["'self'"],
                 styleSrc: ["'self'"],
+                fontSrc: ["'self'"],
                 imgSrc: ["'self'", "data:"],
                 frameAncestors: ["'none'"],
                 formAction: ["'self'"]
@@ -50,9 +52,31 @@ app.get('/', (req, res) => {
 // Static files
 app.use(express.static(path.join(__dirname, 'public')));
 
+// CSRF Token
+app.get('/api/csrf', (req, res) => {
+    const token = crypto.randomBytes(32).toString('hex');
+
+    res.cookie('csrfToken', token, {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 3600000
+    });
+
+    res.status(200).json({
+        csrfToken: token
+    });
+});
+
 // Register
 app.post('/register', async (req, res) => {
-    const { username, password } = req.body;
+    const { username, password, csrfToken } = req.body;
+
+    if (!csrfToken || csrfToken !== req.cookies.csrfToken) {
+        return res.status(403).json({
+            message: 'CSRF token tidak valid'
+        });
+    }
 
     if (!username || !password) {
         return res.status(400).json({
@@ -61,7 +85,7 @@ app.post('/register', async (req, res) => {
     }
 
     const existingUser = users.some(
-    user => user.username === username
+        user => user.username === username
     );
 
     if (existingUser) {
@@ -84,7 +108,13 @@ app.post('/register', async (req, res) => {
 
 // Login
 app.post('/login', async (req, res) => {
-    const { username, password } = req.body;
+    const { username, password, csrfToken } = req.body;
+
+    if (!csrfToken || csrfToken !== req.cookies.csrfToken) {
+        return res.status(403).json({
+            message: 'CSRF token tidak valid'
+        });
+    }
 
     const user = users.find(
         user => user.username === username
@@ -150,6 +180,12 @@ app.get('/api/session', (req, res) => {
 app.get('/logout', (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict'
+    });
+
+    res.clearCookie('csrfToken', {
+        httpOnly: false,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict'
     });
