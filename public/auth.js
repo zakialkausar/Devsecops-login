@@ -49,7 +49,22 @@ form.addEventListener('submit', async (event) => {
                 alert('Registrasi berhasil. Silakan login.');
                 window.location.href = '/login.html';
             } else {
-                window.location.href = '/dashboard.html';
+                const sessionResponse = await fetch('/api/session', {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+
+                if (!sessionResponse.ok) {
+                    throw new Error('Gagal memverifikasi sesi login');
+                }
+
+                const sessionData = await sessionResponse.json();
+
+                if (sessionData.role === 'admin') {
+                    window.location.href = '/admin.html';
+                } else {
+                    window.location.href = '/dashboard.html';
+                }
             }
         } else {
             alert(data.message || 'Permintaan gagal');

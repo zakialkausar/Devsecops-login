@@ -1,9 +1,21 @@
-process.env.JWT_SECRET = 'test-secret';
+﻿process.env.JWT_SECRET = 'test-secret';
+process.env.DB_PATH = ':memory:';
 
 const request = require('supertest');
 const app = require('./server');
+const database = require('./db');
 
 describe('Secure Web Application API', () => {
+  afterAll(async () => {
+      await database.ready;
+
+      await new Promise((resolve, reject) => {
+          database.db.close(error => {
+              if (error) return reject(error);
+              resolve();
+          });
+      });
+  });
   async function getCsrfToken() {
       const response = await request(app)
           .get('/api/csrf');

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - DevSecOps</title>
+    <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <h2>DevSecOps</h2>
+            <p>Administrator Panel</p>
+
+            <a class="nav-link active" href="#overview">Overview</a>
+            <a class="nav-link" href="#activity">Activity Logs</a>
+            <a class="nav-link" href="#security">Security Events</a>
+            <a class="nav-link" href="#http-logs">HTTP Logs</a>
+            <a class="nav-link" href="/dashboard.html">User Dashboard</a>
+            <a class="nav-link" href="/logout">Logout</a>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p class="user-info">
+                        Administrator: <strong id="admin-username">Memuat...</strong>
+                    </p>
+                </div>
+
+                <div>
+                    <button class="button refresh" id="refresh-button">
+                        Refresh Data
+                    </button>
+                    <a class="button logout" href="/logout">Logout</a>
+                </div>
+            </header>
+
+            <div id="page-message" class="message"></div>
+
+            <section id="overview">
+                <h2 class="section-title">Overview</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total Pengguna</p>
+                        <h2 id="total-users">-</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Administrator</p>
+                        <h2 id="total-admins">-</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Aktivitas</p>
+                        <h2 id="total-activities">-</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total HTTP Requests</p>
+                        <h2 id="total-requests">-</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Login Berhasil</p>
+                        <h2 id="successful-logins">-</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Login Gagal</p>
+                        <h2 id="failed-logins">-</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>CSRF Failures</p>
+                        <h2 id="csrf-failures">-</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Rata-rata Response Time</p>
+                        <h2 id="avg-response-time">-</h2>
+                    </div>
+                </div>
+            </section>
+
+            <section id="activity">
+                <h2 class="section-title">Activity Logs</h2>
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Username</th>
+                                    <th>Aktivitas</th>
+                                    <th>IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activity-table">
+                                <tr><td colspan="4">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="security">
+                <h2 class="section-title">Security Events</h2>
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Username</th>
+                                    <th>Jenis Kejadian</th>
+                                    <th>Detail</th>
+                                    <th>IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="security-table">
+                                <tr><td colspan="5">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="http-logs">
+                <h2 class="section-title">HTTP Logs</h2>
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Method</th>
+                                    <th>Endpoint</th>
+                                    <th>Status</th>
+                                    <th>Response Time</th>
+                                    <th>IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="http-table">
+                                <tr><td colspan="6">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/admin.js"></script>
+</body>
+</html>
