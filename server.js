@@ -151,7 +151,10 @@ app.get(
     requireAdminPage,
     (req, res) => {
         res.sendFile(
-            path.join(__dirname, 'public', 'admin.html')
+            'admin.html',
+            {
+                root: path.join(__dirname, 'public')
+            }
         );
     }
 );
@@ -606,3 +609,4 @@ if (require.main === module) {
 }
 
 module.exports = app;
+
