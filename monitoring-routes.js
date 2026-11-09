@@ -30,8 +30,8 @@ function createMonitoringRouter({ authenticate, requireAdmin, get, all }) {
     // Riwayat aktivitas
     router.get('/activity', authenticate, requireAdmin, async (req, res) => {
         try {
-            const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
-            const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+            const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 20, 1), 100);
+            const offset = Math.max(Number.parseInt(req.query.offset, 10) || 0, 0);
 
             const rows = await all(`
                 SELECT id, user_id, username, activity, ip_address, created_at
@@ -50,8 +50,8 @@ function createMonitoringRouter({ authenticate, requireAdmin, get, all }) {
     // Security events
     router.get('/security-events', authenticate, requireAdmin, async (req, res) => {
         try {
-            const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
-            const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+            const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 20, 1), 100);
+            const offset = Math.max(Number.parseInt(req.query.offset, 10) || 0, 0);
 
             const rows = await all(`
                 SELECT id, user_id, username, event_type, description, ip_address, created_at
@@ -70,8 +70,8 @@ function createMonitoringRouter({ authenticate, requireAdmin, get, all }) {
     // HTTP logs
     router.get('/http-logs', authenticate, requireAdmin, async (req, res) => {
         try {
-            const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
-            const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+            const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 20, 1), 100);
+            const offset = Math.max(Number.parseInt(req.query.offset, 10) || 0, 0);
 
             const rows = await all(`
                 SELECT id, method, endpoint, status_code, response_time_ms, ip_address, created_at

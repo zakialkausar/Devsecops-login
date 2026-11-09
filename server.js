@@ -456,7 +456,7 @@ function requireAdmin(req, res, next) {
 
 // Authorization middleware khusus halaman admin
 function requireAdminPage(req, res, next) {
-    if (!req.user || req.user.role !== 'admin') {
+    if (req.user?.role !== 'admin') {
         return res.redirect('/dashboard.html');
     }
 
@@ -498,57 +498,62 @@ app.get(
 
 
 // Logout
+async function processLogoutToken(token, req) {
+    let decoded = null;
+
+    try {
+        decoded = jwt.verify(token, SECRET);
+    } catch (error) {
+        if (
+            error.name !== 'JsonWebTokenError' &&
+            error.name !== 'TokenExpiredError'
+        ) {
+            throw error;
+        }
+    }
+
+    if (!decoded) {
+        return;
+    }
+
+    if (!decoded.exp) {
+        throw new Error(
+            'JWT tidak memiliki waktu kedaluwarsa'
+        );
+    }
+
+    const tokenHash = crypto
+        .createHash('sha256')
+        .update(token)
+        .digest('hex');
+
+    // Simpan hash JWT ke denylist.
+    await run(
+        `INSERT OR IGNORE INTO jwt_denylist
+         (token_hash, expires_at)
+         VALUES (?, ?)`,
+        [tokenHash, decoded.exp]
+    );
+
+    const user = await get(
+        'SELECT id, username FROM users WHERE username = ?',
+        [decoded.username]
+    );
+
+    if (user) {
+        await logActivity(
+            user,
+            'LOGOUT',
+            getClientIp(req)
+        );
+    }
+}
 app.get('/logout', async (req, res) => {
     try {
         const token = req.cookies.token;
 
         if (token) {
-            let decoded = null;
-
-            try {
-                decoded = jwt.verify(token, SECRET);
-            } catch (error) {
-                if (
-                    error.name !== 'JsonWebTokenError' &&
-                    error.name !== 'TokenExpiredError'
-                ) {
-                    throw error;
-                }
-            }
-
-            if (decoded) {
-                if (!decoded.exp) {
-                    throw new Error(
-                        'JWT tidak memiliki waktu kedaluwarsa'
-                    );
-                }
-
-                const tokenHash = crypto
-                    .createHash('sha256')
-                    .update(token)
-                    .digest('hex');
-
-                // Simpan hash JWT ke denylist.
-                await run(
-                    `INSERT OR IGNORE INTO jwt_denylist
-                     (token_hash, expires_at)
-                     VALUES (?, ?)`,
-                    [tokenHash, decoded.exp]
-                );
-
-                const user = await get(
-                    'SELECT id, username FROM users WHERE username = ?',
-                    [decoded.username]
-                );
-
-                if (user) {
-                    await logActivity(
-                        user,
-                        'LOGOUT',
-                        getClientIp(req)
-                    );
-                }
-            }
+            await processLogoutToken(token, req);
         }
 
         res.clearCookie('token', {
