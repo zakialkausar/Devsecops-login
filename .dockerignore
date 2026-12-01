@@ -1,5 +1,14 @@
 node_modules
-npm-debug.log
+npm-debug.log*
 .git
 .gitignore
 Dockerfile
+database/
+database-docker/
+.env
+.env.*
+coverage/
+cookies-*.txt
+*-before-*
+*.bak
+*-request.json
