@@ -1,0 +1,746 @@
+{
+  "schema_version": "1.0",
+  "document": {
+    "title": "Threat Model - Secure Web Application",
+    "project": "Implementasi DevSecOps pada Secure Web Application Menggunakan Docker dan Kali Linux",
+    "version": "1.0",
+    "language": "id-ID",
+    "methodology": "STRIDE",
+    "purpose": "Mengidentifikasi ancaman terhadap aplikasi web dan pipeline DevSecOps, mendokumentasikan mitigasi, serta menghubungkan mitigasi dengan bukti pengujian.",
+    "scope": [
+      "Aplikasi web Node.js dan Express",
+      "Autentikasi, sesi, dan kontrol akses",
+      "Database SQLite",
+      "Docker container dan konfigurasi deployment",
+      "Repository GitHub dan pipeline Jenkins",
+      "SonarQube untuk SAST",
+      "OWASP ZAP untuk DAST",
+      "OpenSCAP untuk pemeriksaan konfigurasi sistem pada lingkungan Kali Linux"
+    ],
+    "assumptions_and_limitations": [
+      "Dokumen disusun berdasarkan informasi implementasi proyek yang telah dibahas; verifikasi akhir tetap perlu dilakukan terhadap source code dan konfigurasi terbaru.",
+      "OpenSCAP menggunakan konten profil CIS Debian 12 pada Kali Linux Rolling. Hasilnya tidak dapat dianggap sebagai bukti kepatuhan CIS untuk Kali Linux.",
+      "Pemindaian OWASP ZAP yang tersedia merupakan baseline/passive scan. Endpoint login dan register pernah menghasilkan HTTP 403 selama pemindaian, sehingga cakupan pengujian autentikasi terbatas.",
+      "Status mitigasi 'implemented' menunjukkan fitur telah dilaporkan ada dalam proyek, tetapi tetap perlu divalidasi kembali sebelum rilis."
+    ]
+  },
+  "system": {
+    "application": {
+      "name": "Secure Web Application",
+      "technology": [
+        "Node.js",
+        "Express",
+        "SQLite"
+      ],
+      "authentication": [
+        "bcrypt password hashing",
+        "JWT"
+      ],
+      "security_controls": [
+        "CSRF token validation",
+        "Role-Based Access Control (RBAC)",
+        "Server-side input validation",
+        "Helmet security headers",
+        "JWT denylist using SHA-256 token hash",
+        "HTTP-only authentication cookie",
+        "Secure and SameSite cookie attributes in production configuration"
+      ]
+    },
+    "deployment": {
+      "container_runtime": "Docker",
+      "base_image": "node:24-alpine",
+      "container_user": "node (non-root)",
+      "container_port": 3000,
+      "host_port": 8081,
+      "database_mount": "database-docker mounted to /app/database",
+      "environment_secrets": "JWT secret supplied through an environment file outside the project repository"
+    },
+    "devsecops_pipeline": {
+      "source_control": "GitHub",
+      "ci_cd": "Jenkins",
+      "sast": "SonarQube",
+      "dast": "OWASP ZAP",
+      "host_security_assessment": "OpenSCAP"
+    }
+  },
+  "assets": [
+    {
+      "id": "A01",
+      "name": "User credentials",
+      "description": "Username and password used during registration and login.",
+      "classification": "sensitive"
+    },
+    {
+      "id": "A02",
+      "name": "Authentication token and session",
+      "description": "JWT and related authentication cookie/session state.",
+      "classification": "sensitive"
+    },
+    {
+      "id": "A03",
+      "name": "User and role records",
+      "description": "SQLite user records, password hashes, and role information.",
+      "classification": "sensitive"
+    },
+    {
+      "id": "A04",
+      "name": "Application source code",
+      "description": "Application code and security configuration stored in the repository.",
+      "classification": "internal"
+    },
+    {
+      "id": "A05",
+      "name": "Environment secrets",
+      "description": "JWT secret and other deployment configuration secrets.",
+      "classification": "secret"
+    },
+    {
+      "id": "A06",
+      "name": "Security and activity logs",
+      "description": "Activity logs, HTTP logs, security events, and JWT denylist records.",
+      "classification": "internal"
+    },
+    {
+      "id": "A07",
+      "name": "Container image and runtime configuration",
+      "description": "Docker image, container settings, ports, mounts, and runtime identity.",
+      "classification": "internal"
+    },
+    {
+      "id": "A08",
+      "name": "CI/CD credentials and artifacts",
+      "description": "Jenkins credentials, build outputs, and security scan reports.",
+      "classification": "sensitive"
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "id": "TB01",
+      "name": "Client to application",
+      "description": "Boundary between user browser and the Express application over HTTP/HTTPS."
+    },
+    {
+      "id": "TB02",
+      "name": "Application to database",
+      "description": "Boundary between application process and SQLite database file mounted into the container."
+    },
+    {
+      "id": "TB03",
+      "name": "Developer to source repository",
+      "description": "Boundary between developer workstation and GitHub repository."
+    },
+    {
+      "id": "TB04",
+      "name": "Repository to CI/CD",
+      "description": "Boundary between source repository, Jenkins controller/agent, and build credentials."
+    },
+    {
+      "id": "TB05",
+      "name": "Container to host",
+      "description": "Boundary between Docker container, host ports, mounted database directory, and host operating system."
+    },
+    {
+      "id": "TB06",
+      "name": "Security tools to target",
+      "description": "Boundary between Jenkins/Kali security tools and the application or host being assessed."
+    }
+  ],
+  "data_flows": [
+    {
+      "id": "DF01",
+      "source": "User browser",
+      "destination": "Express application",
+      "data": [
+        "registration data",
+        "login credentials",
+        "CSRF token",
+        "authenticated requests"
+      ],
+      "trust_boundary": "TB01"
+    },
+    {
+      "id": "DF02",
+      "source": "Express application",
+      "destination": "SQLite database",
+      "data": [
+        "user records",
+        "password hashes",
+        "activity records",
+        "security events",
+        "JWT denylist hashes"
+      ],
+      "trust_boundary": "TB02"
+    },
+    {
+      "id": "DF03",
+      "source": "Developer workstation",
+      "destination": "GitHub repository",
+      "data": [
+        "source code",
+        "Dockerfile",
+        "pipeline configuration"
+      ],
+      "trust_boundary": "TB03"
+    },
+    {
+      "id": "DF04",
+      "source": "GitHub repository",
+      "destination": "Jenkins pipeline",
+      "data": [
+        "source code",
+        "dependency manifests",
+        "build instructions"
+      ],
+      "trust_boundary": "TB04"
+    },
+    {
+      "id": "DF05",
+      "source": "Jenkins",
+      "destination": "SonarQube",
+      "data": [
+        "source code analysis input",
+        "SAST results",
+        "quality gate status"
+      ],
+      "trust_boundary": "TB04"
+    },
+    {
+      "id": "DF06",
+      "source": "Kali Linux / OWASP ZAP",
+      "destination": "Docker-hosted application",
+      "data": [
+        "HTTP requests",
+        "passive scan observations",
+        "DAST report"
+      ],
+      "trust_boundary": "TB06"
+    }
+  ],
+  "threats": [
+    {
+      "id": "TM01",
+      "asset_ids": [
+        "A01",
+        "A02"
+      ],
+      "data_flow_ids": [
+        "DF01"
+      ],
+      "stride_category": "Spoofing",
+      "title": "Penyalahgunaan kredensial atau token",
+      "description": "Penyerang menggunakan kredensial yang dicuri atau token autentikasi yang diperoleh secara tidak sah untuk menyamar sebagai pengguna.",
+      "impact": "Akses tidak sah ke akun dan data pengguna.",
+      "mitigations": [
+        {
+          "control": "Hash password menggunakan bcrypt dengan cost 12.",
+          "status": "implemented"
+        },
+        {
+          "control": "Gunakan cookie autentikasi HttpOnly dan SameSite=Strict.",
+          "status": "implemented"
+        },
+        {
+          "control": "Gunakan atribut Secure pada cookie ketika aplikasi diakses melalui HTTPS.",
+          "status": "implemented"
+        },
+        {
+          "control": "Lindungi JWT secret melalui environment variable dan jangan menyimpannya di repository.",
+          "status": "implemented"
+        }
+      ],
+      "validation": [
+        "Uji login berhasil dan gagal.",
+        "Periksa atribut cookie pada deployment HTTPS.",
+        "Pastikan password tidak tersimpan sebagai plaintext."
+      ],
+      "evidence": [
+        "Hasil pengujian API/Jest",
+        "Header Set-Cookie dari deployment HTTPS"
+      ]
+    },
+    {
+      "id": "TM02",
+      "asset_ids": [
+        "A03"
+      ],
+      "data_flow_ids": [
+        "DF01",
+        "DF02"
+      ],
+      "stride_category": "Tampering",
+      "title": "Manipulasi input dan query database",
+      "description": "Penyerang mengirim input yang dirancang untuk memanipulasi proses aplikasi atau query database.",
+      "impact": "Perubahan data tanpa izin, akses data, atau gangguan aplikasi.",
+      "mitigations": [
+        {
+          "control": "Validasi input di sisi server dan batasi ukuran body request.",
+          "status": "implemented"
+        },
+        {
+          "control": "Gunakan query database berparameter/prepared statements.",
+          "status": "implemented"
+        },
+        {
+          "control": "Terapkan CSRF token pada operasi yang memerlukan perlindungan CSRF.",
+          "status": "implemented"
+        }
+      ],
+      "validation": [
+        "Uji input tidak valid dan payload SQL injection secara terkendali.",
+        "Periksa hasil pengujian aplikasi dan laporan ZAP."
+      ],
+      "evidence": [
+        "Pengujian Jest/Supertest",
+        "Laporan OWASP ZAP"
+      ]
+    },
+    {
+      "id": "TM03",
+      "asset_ids": [
+        "A02",
+        "A03"
+      ],
+      "data_flow_ids": [
+        "DF01",
+        "DF02"
+      ],
+      "stride_category": "Elevation of Privilege",
+      "title": "Akses fungsi admin oleh pengguna tanpa hak",
+      "description": "Pengguna biasa atau pengguna yang belum terautentikasi mencoba mengakses endpoint atau halaman khusus administrator.",
+      "impact": "Pengungkapan atau perubahan data dan fungsi administratif tanpa otorisasi.",
+      "mitigations": [
+        {
+          "control": "Terapkan middleware autentikasi pada route privat.",
+          "status": "implemented"
+        },
+        {
+          "control": "Terapkan pemeriksaan role administrator pada endpoint administratif.",
+          "status": "implemented"
+        },
+        {
+          "control": "Arahkan pengguna berdasarkan role dan tolak akses yang tidak berwenang.",
+          "status": "implemented"
+        }
+      ],
+      "validation": [
+        "Uji akses endpoint admin tanpa login.",
+        "Uji akses endpoint admin menggunakan akun role user.",
+        "Uji akses menggunakan akun administrator."
+      ],
+      "evidence": [
+        "Pengujian route admin",
+        "Hasil pengujian aplikasi"
+      ]
+    },
+    {
+      "id": "TM04",
+      "asset_ids": [
+        "A02"
+      ],
+      "data_flow_ids": [
+        "DF01"
+      ],
+      "stride_category": "Tampering",
+      "title": "Pemalsuan atau penggunaan ulang permintaan lintas situs",
+      "description": "Situs lain mencoba memicu permintaan yang mengubah state aplikasi menggunakan kredensial browser pengguna.",
+      "impact": "Operasi tanpa persetujuan pengguna yang sedang terautentikasi.",
+      "mitigations": [
+        {
+          "control": "Validasi CSRF token pada endpoint yang relevan.",
+          "status": "implemented"
+        },
+        {
+          "control": "Gunakan cookie SameSite=Strict.",
+          "status": "implemented"
+        }
+      ],
+      "validation": [
+        "Kirim request tanpa CSRF token atau dengan token tidak valid dan pastikan ditolak."
+      ],
+      "evidence": [
+        "Pengujian CSRF pada Jest/Supertest"
+      ]
+    },
+    {
+      "id": "TM05",
+      "asset_ids": [
+        "A02"
+      ],
+      "data_flow_ids": [
+        "DF01",
+        "DF02"
+      ],
+      "stride_category": "Repudiation",
+      "title": "Pengguna menyangkal aktivitas atau penggunaan ulang token setelah logout",
+      "description": "Aktivitas penting tidak dapat ditelusuri atau token yang telah logout digunakan kembali.",
+      "impact": "Kesulitan audit dan potensi penggunaan ulang sesi yang telah diakhiri.",
+      "mitigations": [
+        {
+          "control": "Catat aktivitas penting dan security events tanpa mencatat password atau token mentah.",
+          "status": "implemented"
+        },
+        {
+          "control": "Simpan hash SHA-256 token pada JWT denylist beserta waktu kedaluwarsa.",
+          "status": "implemented"
+        }
+      ],
+      "validation": [
+        "Periksa catatan activity/security logs.",
+        "Uji token yang telah logout dan pastikan ditolak."
+      ],
+      "evidence": [
+        "Tabel activity_logs",
+        "Tabel security_events",
+        "Tabel jwt_denylist",
+        "Pengujian logout"
+      ]
+    },
+    {
+      "id": "TM06",
+      "asset_ids": [
+        "A06"
+      ],
+      "data_flow_ids": [
+        "DF02"
+      ],
+      "stride_category": "Information Disclosure",
+      "title": "Kebocoran informasi melalui log atau pesan error",
+      "description": "Data sensitif seperti password, token, cookie, atau detail internal terekspos melalui log atau respons error.",
+      "impact": "Pengambilalihan akun atau pengungkapan informasi internal.",
+      "mitigations": [
+        {
+          "control": "Hindari mencatat body sensitif, cookie, token, dan query sensitif pada HTTP logs.",
+          "status": "implemented"
+        },
+        {
+          "control": "Jangan mengirim stack trace atau detail internal kepada klien.",
+          "status": "verify"
+        }
+      ],
+      "validation": [
+        "Periksa isi HTTP logs setelah login/register.",
+        "Uji respons error dan pastikan tidak mengandung stack trace atau secret."
+      ],
+      "evidence": [
+        "Pemeriksaan tabel http_logs",
+        "Pengujian respons error"
+      ]
+    },
+    {
+      "id": "TM07",
+      "asset_ids": [
+        "A01",
+        "A02"
+      ],
+      "data_flow_ids": [
+        "DF01"
+      ],
+      "stride_category": "Denial of Service",
+      "title": "Brute force atau request berlebihan",
+      "description": "Penyerang mengirim percobaan login atau request dalam jumlah besar untuk menebak kredensial atau menghabiskan sumber daya aplikasi.",
+      "impact": "Gangguan ketersediaan aplikasi dan peningkatan beban CPU/memori.",
+      "mitigations": [
+        {
+          "control": "Batasi ukuran request body.",
+          "status": "implemented"
+        },
+        {
+          "control": "Terapkan rate limiting pada endpoint autentikasi.",
+          "status": "verify"
+        },
+        {
+          "control": "Tetapkan resource limits pada container.",
+          "status": "verify"
+        }
+      ],
+      "validation": [
+        "Lakukan pengujian request berulang secara terkendali.",
+        "Periksa konfigurasi rate limit dan resource limits."
+      ],
+      "evidence": [
+        "Konfigurasi aplikasi",
+        "Konfigurasi Docker",
+        "Hasil pengujian beban terkendali"
+      ]
+    },
+    {
+      "id": "TM08",
+      "asset_ids": [
+        "A04",
+        "A08"
+      ],
+      "data_flow_ids": [
+        "DF03",
+        "DF04"
+      ],
+      "stride_category": "Tampering",
+      "title": "Perubahan source code atau pipeline tanpa otorisasi",
+      "description": "Perubahan tidak sah pada source code atau konfigurasi pipeline dapat menghasilkan build yang berbahaya.",
+      "impact": "Distribusi kode berbahaya atau perubahan kontrol keamanan.",
+      "mitigations": [
+        {
+          "control": "Gunakan autentikasi repository dan Jenkins credentials untuk integrasi.",
+          "status": "implemented"
+        },
+        {
+          "control": "Terapkan branch protection dan review pull request.",
+          "status": "verify"
+        },
+        {
+          "control": "Batasi hak akses credential sesuai kebutuhan.",
+          "status": "verify"
+        }
+      ],
+      "validation": [
+        "Audit konfigurasi repository dan Jenkins credentials.",
+        "Cocokkan commit repository dengan commit yang dibangun Jenkins."
+      ],
+      "evidence": [
+        "Riwayat commit GitHub",
+        "Build log Jenkins",
+        "Konfigurasi credential"
+      ]
+    },
+    {
+      "id": "TM09",
+      "asset_ids": [
+        "A05",
+        "A08"
+      ],
+      "data_flow_ids": [
+        "DF04"
+      ],
+      "stride_category": "Information Disclosure",
+      "title": "Kebocoran secret pada repository atau pipeline",
+      "description": "JWT secret, token akses, atau credential pipeline tidak sengaja dimasukkan ke source code, log, atau artifact.",
+      "impact": "Pengambilalihan sesi, repository, atau pipeline.",
+      "mitigations": [
+        {
+          "control": "Simpan JWT secret pada environment file di luar repository.",
+          "status": "implemented"
+        },
+        {
+          "control": "Pastikan file environment dikecualikan dari Git dan Docker build context.",
+          "status": "implemented"
+        },
+        {
+          "control": "Tambahkan secret scanning otomatis menggunakan Gitleaks atau alat sejenis.",
+          "status": "not_implemented"
+        }
+      ],
+      "validation": [
+        "Periksa .gitignore dan .dockerignore.",
+        "Jalankan secret scanner terhadap repository dan riwayat commit."
+      ],
+      "evidence": [
+        "Konfigurasi .gitignore",
+        "Konfigurasi .dockerignore",
+        "Laporan secret scanning jika tersedia"
+      ]
+    },
+    {
+      "id": "TM10",
+      "asset_ids": [
+        "A07"
+      ],
+      "data_flow_ids": [
+        "DF06"
+      ],
+      "stride_category": "Elevation of Privilege",
+      "title": "Penyalahgunaan hak akses container",
+      "description": "Proses aplikasi di dalam container memperoleh hak akses berlebihan atau container dikonfigurasi secara tidak aman.",
+      "impact": "Akses tidak sah ke file host, database, atau resource sistem.",
+      "mitigations": [
+        {
+          "control": "Jalankan proses aplikasi menggunakan user non-root.",
+          "status": "implemented"
+        },
+        {
+          "control": "Gunakan base image node:24-alpine dan minimalkan komponen runtime.",
+          "status": "implemented"
+        },
+        {
+          "control": "Hindari mount Docker socket ke container aplikasi.",
+          "status": "verify"
+        },
+        {
+          "control": "Lakukan pemindaian kerentanan image container.",
+          "status": "not_implemented"
+        }
+      ],
+      "validation": [
+        "Periksa user proses di dalam container.",
+        "Periksa mount, port, capability, dan privilege container.",
+        "Jalankan image scanning."
+      ],
+      "evidence": [
+        "Dockerfile",
+        "docker inspect",
+        "Laporan Trivy/Grype jika tersedia"
+      ]
+    },
+    {
+      "id": "TM11",
+      "asset_ids": [
+        "A03",
+        "A05",
+        "A07"
+      ],
+      "data_flow_ids": [
+        "DF02"
+      ],
+      "stride_category": "Information Disclosure",
+      "title": "Paparan database atau secret melalui volume dan konfigurasi deployment",
+      "description": "Database atau file konfigurasi sensitif dapat terekspos melalui permission volume, mount, backup, atau port yang tidak diperlukan.",
+      "impact": "Pengungkapan atau manipulasi data pengguna dan secret.",
+      "mitigations": [
+        {
+          "control": "Simpan database pada bind mount terpisah agar data persisten.",
+          "status": "implemented"
+        },
+        {
+          "control": "Jangan memasukkan database lokal atau file environment ke Docker image.",
+          "status": "implemented"
+        },
+        {
+          "control": "Batasi akses filesystem dan jaringan ke database.",
+          "status": "verify"
+        }
+      ],
+      "validation": [
+        "Periksa docker inspect untuk mount dan port mapping.",
+        "Periksa permission direktori database.",
+        "Pastikan database tidak diekspos melalui port publik."
+      ],
+      "evidence": [
+        "Dockerfile",
+        ".dockerignore",
+        "Output docker inspect"
+      ]
+    },
+    {
+      "id": "TM12",
+      "asset_ids": [
+        "A08"
+      ],
+      "data_flow_ids": [
+        "DF05",
+        "DF06"
+      ],
+      "stride_category": "Tampering",
+      "title": "Hasil security scan tidak dijadikan penghalang rilis",
+      "description": "Pipeline dapat tetap melanjutkan build atau deployment meskipun pemeriksaan keamanan menemukan masalah yang seharusnya menghentikan proses.",
+      "impact": "Kode atau image dengan risiko tinggi dapat dirilis.",
+      "mitigations": [
+        {
+          "control": "Gunakan SonarQube Quality Gate pada pipeline.",
+          "status": "implemented"
+        },
+        {
+          "control": "Terapkan kebijakan fail-fast untuk temuan severity High/Critical dari SCA, secret scan, dan image scan.",
+          "status": "not_implemented"
+        },
+        {
+          "control": "Integrasikan DAST ke pipeline Jenkins dan tetapkan kriteria gagal.",
+          "status": "not_implemented"
+        }
+      ],
+      "validation": [
+        "Uji pipeline dengan kondisi Quality Gate gagal.",
+        "Uji pipeline dengan temuan severity yang melewati ambang kebijakan."
+      ],
+      "evidence": [
+        "Jenkinsfile",
+        "Jenkins build log",
+        "SonarQube Quality Gate",
+        "Laporan scan"
+      ]
+    },
+    {
+      "id": "TM13",
+      "asset_ids": [
+        "A06",
+        "A08"
+      ],
+      "data_flow_ids": [
+        "DF02",
+        "DF06"
+      ],
+      "stride_category": "Repudiation",
+      "title": "Bukti audit tidak lengkap atau tidak terpusat",
+      "description": "Log dan hasil scan tersebar atau tidak memiliki retensi dan mekanisme korelasi yang memadai.",
+      "impact": "Kesulitan mendeteksi insiden dan merekonstruksi kejadian.",
+      "mitigations": [
+        {
+          "control": "Simpan activity logs, HTTP logs, dan security events pada database aplikasi.",
+          "status": "implemented"
+        },
+        {
+          "control": "Kirim log ke sistem terpusat/SIEM dan tetapkan retensi.",
+          "status": "not_implemented"
+        }
+      ],
+      "validation": [
+        "Periksa kelengkapan event log.",
+        "Evaluasi integrasi log terpusat dan kebijakan retensi."
+      ],
+      "evidence": [
+        "Dashboard admin",
+        "Tabel log SQLite",
+        "Konfigurasi SIEM jika tersedia"
+      ]
+    },
+    {
+      "id": "TM14",
+      "asset_ids": [
+        "A06",
+        "A08"
+      ],
+      "data_flow_ids": [
+        "DF02",
+        "DF06"
+      ],
+      "stride_category": "Denial of Service",
+      "title": "Insiden tidak terdeteksi atau tidak ditangani tepat waktu",
+      "description": "Tidak adanya alert dan prosedur respons dapat memperpanjang dampak insiden keamanan atau gangguan layanan.",
+      "impact": "Waktu pemulihan lebih lama dan dampak insiden meningkat.",
+      "mitigations": [
+        {
+          "control": "Catat security events pada aplikasi.",
+          "status": "implemented"
+        },
+        {
+          "control": "Sediakan alert otomatis untuk kejadian penting.",
+          "status": "not_implemented"
+        },
+        {
+          "control": "Dokumentasikan incident response dan prosedur rollback.",
+          "status": "not_implemented"
+        }
+      ],
+      "validation": [
+        "Simulasikan event keamanan yang telah ditentukan.",
+        "Verifikasi alert, prosedur eskalasi, pemulihan, dan rollback."
+      ],
+      "evidence": [
+        "Security events",
+        "Dokumen SOP incident response",
+        "Catatan uji rollback"
+      ]
+    }
+  ],
+  "status_legend": {
+    "implemented": "Fitur dilaporkan sudah diterapkan; verifikasi ulang pada source code atau konfigurasi aktual.",
+    "verify": "Belum ada bukti yang cukup; perlu pemeriksaan atau pengujian.",
+    "not_implemented": "Belum diterapkan atau belum ada bukti implementasi dalam proyek yang diketahui."
+  },
+  "review": {
+    "review_required": true,
+    "review_checklist": [
+      "Cocokkan setiap kontrol dengan source code dan konfigurasi terbaru.",
+      "Ubah status kontrol berdasarkan hasil verifikasi, bukan asumsi.",
+      "Tambahkan pemilik risiko, likelihood, impact, dan risk rating setelah penilaian risiko dilakukan.",
+      "Perbarui bukti pengujian setelah perubahan aplikasi atau pipeline."
+    ]
+  }
+}
