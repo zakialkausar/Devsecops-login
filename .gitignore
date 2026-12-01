@@ -6,3 +6,12 @@ database/*.db
 npm-debug.log*
 coverage/
 database-docker/
+# Authentication cookies and temporary test files
+cookies-*.txt
+
+# Temporary backups
+*-before-*
+*.bak
+
+# Temporary API request files
+*-request.json
