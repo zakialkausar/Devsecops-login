@@ -1,4 +1,4 @@
-const fs = require("fs");
+const fs = require("node:fs");
 
 function loadAudit(path) {
     if (!fs.existsSync(path)) {
@@ -8,7 +8,7 @@ function loadAudit(path) {
     const content = fs.readFileSync(path, "utf8").replace(/^\uFEFF/, "");
     const report = JSON.parse(content);
 
-    if (!report.metadata || !report.metadata.vulnerabilities) {
+    if (!report.metadata?.vulnerabilities) {
         throw new Error(`Struktur laporan tidak valid: ${path}`);
     }
 
