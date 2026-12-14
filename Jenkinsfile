@@ -65,10 +65,11 @@ pipeline {
     }
 
     post {
-    always {
-        archiveArtifacts(
-            artifacts: 'reports/sca/npm-audit-jenkins.json,reports/sca/npm-audit-production-jenkins.json',
-            allowEmptyArchive: false
-        )
+        always {
+            archiveArtifacts(
+                artifacts: 'reports/sca/npm-audit-jenkins.json,reports/sca/npm-audit-production-jenkins.json',
+                allowEmptyArchive: false
+            )
+        }
     }
 }
