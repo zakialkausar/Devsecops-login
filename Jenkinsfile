@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
@@ -12,6 +11,35 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 bat 'npm ci'
+            }
+        }
+
+        stage('Check Node Environment') {
+            steps {
+                bat 'where node'
+                bat 'node --version'
+                bat 'npm --version'
+            }
+        }
+
+        stage('SCA - NPM Audit') {
+            steps {
+                script {
+                    bat 'if not exist reports\\sca mkdir reports\\sca'
+
+                    def auditStatus = bat(
+                        returnStatus: true,
+                        script: 'npm audit --json > reports\\sca\\npm-audit-jenkins.json'
+                    )
+
+                    def productionAuditStatus = bat(
+                        returnStatus: true,
+                        script: 'npm audit --omit=dev --json > reports\\sca\\npm-audit-production-jenkins.json'
+                    )
+
+                    echo "Full dependency audit exit code: ${auditStatus}"
+                    echo "Production dependency audit exit code: ${productionAuditStatus}"
+                }
             }
         }
 
@@ -33,6 +61,15 @@ pipeline {
                     }
                 }
             }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts(
+                artifacts: 'reports/sca/npm-audit-*-jenkins.json',
+                allowEmptyArchive: true
+            )
         }
     }
 }

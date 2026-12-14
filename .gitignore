@@ -15,3 +15,5 @@ cookies-*.txt
 
 # Temporary API request files
 *-request.json
+# Security scan reports and generated artifacts
+reports/
