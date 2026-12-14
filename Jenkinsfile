@@ -7,6 +7,12 @@ pipeline {
                 checkout scm
             }
         }
+        stage('Gitleaks Secret Detection') {
+            steps {
+                bat '"C:\\Tools\\Gitleaks\\gitleaks.exe" version'
+                bat '"C:\\Tools\\Gitleaks\\gitleaks.exe" git . --redact=100 --no-banner'
+            }
+        }
 
         stage('Install Dependencies') {
             steps {
