@@ -62,6 +62,11 @@ pipeline {
                 }
             }
         }
+        stage('SCA Quality Gate') {
+            steps {
+                bat 'node scripts\\sca-quality-gate.js reports\\sca\\npm-audit-jenkins.json reports\\sca\\npm-audit-production-jenkins.json'
+            }
+        }
     }
 
     post {
