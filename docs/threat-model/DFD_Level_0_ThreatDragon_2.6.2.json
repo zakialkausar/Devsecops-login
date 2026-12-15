@@ -1,0 +1,601 @@
+{
+  "summary": {
+    "title": "Implementasi DevSecOps pada Secure Web Application",
+    "owner": "",
+    "description": "DFD Level 0 (diagram konteks). Sistem Secure Web Application digambarkan sebagai satu proses utama yang berinteraksi dengan entitas eksternal Pengguna, Administrator, dan Penyerang. Detail proses internal dan penyimpanan data diuraikan pada DFD Level 1 dan Level 2.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [],
+    "diagrams": [
+      {
+        "title": "DFD Level 0 - Context Diagram Secure Web Application",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "diagramType": "STRIDE",
+        "id": 0,
+        "cells": [
+          {
+            "position": {
+              "x": 80,
+              "y": 250
+            },
+            "size": {
+              "width": 150,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Pengguna"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "actor",
+            "id": "b3f58344-e383-4297-9f61-f577b9c149a5",
+            "zIndex": 1,
+            "data": {
+              "name": "Pengguna",
+              "description": "Entitas eksternal yang mengirimkan permintaan autentikasi dan menerima hasil layanan.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Penyalahgunaan identitas pengguna",
+                  "type": "Spoofing",
+                  "description": "Pihak lain dapat menggunakan kredensial pengguna yang dicuri untuk menyamar sebagai pengguna sah.",
+                  "mitigation": "Gunakan hashing password bcrypt, cookie autentikasi dengan atribut keamanan, dan validasi sesi.",
+                  "modelType": "STRIDE",
+                  "id": "3c0b3eaf-d0cc-4895-81b1-cbd0a0dfe936"
+                }
+              ],
+              "hasOpenThreats": true
+            }
+          },
+          {
+            "position": {
+              "x": 80,
+              "y": 70
+            },
+            "size": {
+              "width": 150,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Administrator"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "actor",
+            "id": "e43df187-f327-460b-b267-3623cbb15b14",
+            "zIndex": 1,
+            "data": {
+              "name": "Administrator",
+              "description": "Entitas eksternal dengan hak akses administratif.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "Critical",
+                  "title": "Penyamaran akun administrator",
+                  "type": "Spoofing",
+                  "description": "Kredensial administrator yang bocor dapat digunakan untuk memperoleh akses administratif.",
+                  "mitigation": "Terapkan autentikasi kuat, pembatasan percobaan login, dan pengawasan aktivitas administrator.",
+                  "modelType": "STRIDE",
+                  "id": "07c7f0a3-d96a-4f0a-96cd-8005376528b5"
+                },
+                {
+                  "status": "Open",
+                  "severity": "Critical",
+                  "title": "Penyalahgunaan hak administratif",
+                  "type": "Elevation of privilege",
+                  "description": "Akun atau sesi dengan hak lebih rendah dapat mencoba menjalankan fungsi administrator.",
+                  "mitigation": "Lakukan pemeriksaan role dan otorisasi pada setiap endpoint administratif di sisi server.",
+                  "modelType": "STRIDE",
+                  "id": "fce853a9-5731-44eb-95a7-e67cfb09867f"
+                }
+              ],
+              "hasOpenThreats": true
+            }
+          },
+          {
+            "position": {
+              "x": 80,
+              "y": 430
+            },
+            "size": {
+              "width": 150,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Penyerang"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "actor",
+            "id": "98955225-08f1-4211-a9dc-8f346725adf6",
+            "zIndex": 1,
+            "data": {
+              "name": "Penyerang",
+              "description": "Entitas eksternal yang berpotensi mengirimkan permintaan tidak sah.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Permintaan berlebihan ke aplikasi",
+                  "type": "Denial of service",
+                  "description": "Penyerang dapat mengirim permintaan berulang sehingga mengurangi ketersediaan aplikasi.",
+                  "mitigation": "Terapkan rate limiting, batas ukuran request, pemantauan, dan pembatasan sumber daya container.",
+                  "modelType": "STRIDE",
+                  "id": "1de55374-7bec-40be-9898-b0a01a655825"
+                },
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Pemalsuan permintaan atau input berbahaya",
+                  "type": "Tampering",
+                  "description": "Penyerang dapat mengirim input yang dimodifikasi untuk memanipulasi proses aplikasi.",
+                  "mitigation": "Validasi input di sisi server, gunakan kueri terparameterisasi, dan perlakukan semua input sebagai tidak tepercaya.",
+                  "modelType": "STRIDE",
+                  "id": "ab7d70a2-4acc-498c-844c-29d3285c86a5"
+                }
+              ],
+              "hasOpenThreats": true
+            }
+          },
+          {
+            "position": {
+              "x": 430,
+              "y": 170
+            },
+            "size": {
+              "width": 190,
+              "height": 120
+            },
+            "attrs": {
+              "text": {
+                "text": "Secure Web Application"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "shape": "process",
+            "id": "31cb11c7-a077-4ab4-8e7d-a66767516e83",
+            "zIndex": 1,
+            "data": {
+              "name": "Secure Web Application",
+              "description": "Sistem yang menjadi batas ruang lingkup: aplikasi web Node.js/Express dengan autentikasi dan pengelolaan akun.",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Manipulasi proses autentikasi atau data",
+                  "type": "Tampering",
+                  "description": "Input yang tidak tervalidasi atau kelemahan logika aplikasi dapat mengubah proses atau data secara tidak sah.",
+                  "mitigation": "Validasi input, gunakan kueri terparameterisasi, dan lakukan pengujian keamanan secara berkala.",
+                  "modelType": "STRIDE",
+                  "id": "17c987f3-b4ed-4070-bba3-b0fbc6d8de66"
+                },
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Kebocoran informasi aplikasi",
+                  "type": "Information disclosure",
+                  "description": "Pesan error, respons, atau log dapat mengungkap informasi internal maupun data sensitif.",
+                  "mitigation": "Gunakan pesan error umum dan redaksi token, cookie, kredensial, serta data pribadi dari log.",
+                  "modelType": "STRIDE",
+                  "id": "45ffb107-05ad-4156-9295-c2cf836b9e65"
+                },
+                {
+                  "status": "Open",
+                  "severity": "Critical",
+                  "title": "Akses fungsi tanpa otorisasi",
+                  "type": "Elevation of privilege",
+                  "description": "Pengguna dapat mencoba mengakses fungsi yang tidak sesuai dengan hak aksesnya.",
+                  "mitigation": "Terapkan pemeriksaan otorisasi berbasis role pada setiap endpoint yang dilindungi.",
+                  "modelType": "STRIDE",
+                  "id": "2d000566-3f35-4f2a-9fc0-f00576bd0cfd"
+                }
+              ],
+              "hasOpenThreats": true
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Kredensial dan permintaan layanan",
+              "description": "Pengguna mengirimkan data login, registrasi, dan permintaan layanan.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "HTTPS",
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Penyadapan data autentikasi",
+                  "type": "Information disclosure",
+                  "description": "Kredensial atau data sesi dapat terbaca jika komunikasi tidak dilindungi dengan enkripsi transport.",
+                  "mitigation": "Gunakan HTTPS/TLS dan cookie Secure pada deployment HTTPS.",
+                  "modelType": "STRIDE",
+                  "id": "3a8f92cd-7f8d-4e14-b592-061ee471d0ba"
+                },
+                {
+                  "status": "Open",
+                  "severity": "Medium",
+                  "title": "Pemalsuan permintaan pengguna",
+                  "type": "Spoofing",
+                  "description": "Permintaan dapat dikirim oleh pihak yang menyamar sebagai pengguna sah.",
+                  "mitigation": "Validasi sesi dan token CSRF serta terapkan kontrol autentikasi.",
+                  "modelType": "STRIDE",
+                  "id": "26113052-5374-4f7b-92af-164c3036b6a8"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "85c77730-5d0f-4ce8-aba5-84b21494383c",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Kredensial dan permintaan layanan"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "b3f58344-e383-4297-9f61-f577b9c149a5"
+            },
+            "target": {
+              "cell": "31cb11c7-a077-4ab4-8e7d-a66767516e83"
+            },
+            "vertices": [
+              {
+                "x": 320,
+                "y": 230
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Hasil autentikasi dan respons layanan",
+              "description": "Aplikasi mengirimkan status autentikasi, cookie sesi, dan respons layanan.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "HTTPS",
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Pengungkapan token atau data sensitif dalam respons",
+                  "type": "Information disclosure",
+                  "description": "Respons aplikasi yang tidak tepat dapat mengekspos token atau informasi sensitif.",
+                  "mitigation": "Jangan mengirim rahasia dalam body respons; gunakan cookie HttpOnly dan kebijakan respons yang aman.",
+                  "modelType": "STRIDE",
+                  "id": "8c63d501-2197-4913-82a9-695732005d62"
+                },
+                {
+                  "status": "Open",
+                  "severity": "Medium",
+                  "title": "Pemalsuan atau replay respons sesi",
+                  "type": "Spoofing",
+                  "description": "Token sesi yang dicuri dapat digunakan kembali oleh pihak lain.",
+                  "mitigation": "Atur masa berlaku token, validasi sesi, dan lakukan invalidasi saat logout.",
+                  "modelType": "STRIDE",
+                  "id": "b73fd9a8-fc68-40b7-a377-baaa22ff14b9"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "0398ab81-7cf0-472b-9c43-ad8854c03581",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Hasil autentikasi dan respons layanan"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "31cb11c7-a077-4ab4-8e7d-a66767516e83"
+            },
+            "target": {
+              "cell": "b3f58344-e383-4297-9f61-f577b9c149a5"
+            },
+            "vertices": [
+              {
+                "x": 320,
+                "y": 320
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Permintaan fungsi administratif",
+              "description": "Administrator mengirimkan permintaan ke fungsi yang memerlukan role admin.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "HTTPS",
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Pemalsuan permintaan administrator",
+                  "type": "Spoofing",
+                  "description": "Pihak yang tidak berwenang dapat mencoba mengirim permintaan seolah-olah berasal dari administrator.",
+                  "mitigation": "Periksa identitas dan role pada server untuk setiap permintaan administratif.",
+                  "modelType": "STRIDE",
+                  "id": "2db16e45-daa2-47f2-bb0f-22f18686c0f4"
+                },
+                {
+                  "status": "Open",
+                  "severity": "Critical",
+                  "title": "Peningkatan hak akses",
+                  "type": "Elevation of privilege",
+                  "description": "Permintaan dari akun biasa dapat mencoba menjalankan fungsi administrator.",
+                  "mitigation": "Terapkan otorisasi sisi server dan prinsip least privilege.",
+                  "modelType": "STRIDE",
+                  "id": "af958ca7-6d09-4697-93cf-f4569940a92b"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "037ee18a-e1d6-4b5b-85ac-e7d66ba5b604",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Permintaan fungsi administratif"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "e43df187-f327-460b-b267-3623cbb15b14"
+            },
+            "target": {
+              "cell": "31cb11c7-a077-4ab4-8e7d-a66767516e83"
+            },
+            "vertices": [
+              {
+                "x": 320,
+                "y": 120
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Respons administratif",
+              "description": "Aplikasi mengirimkan hasil permintaan administratif.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "HTTPS",
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Kebocoran informasi administratif",
+                  "type": "Information disclosure",
+                  "description": "Respons dapat mengungkap data atau informasi operasional yang tidak semestinya diterima pengguna.",
+                  "mitigation": "Batasi field respons berdasarkan role dan minimalkan data yang dikirim.",
+                  "modelType": "STRIDE",
+                  "id": "1899ca88-2d1e-4a34-bbda-b41f57b7905d"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "a1a61248-229e-40e1-8f12-42445e981841",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Respons administratif"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "31cb11c7-a077-4ab4-8e7d-a66767516e83"
+            },
+            "target": {
+              "cell": "e43df187-f327-460b-b267-3623cbb15b14"
+            },
+            "vertices": [
+              {
+                "x": 320,
+                "y": 75
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Percobaan akses atau serangan",
+              "description": "Penyerang dapat mencoba kredensial, mengirim input berbahaya, atau membanjiri endpoint.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "protocol": "HTTPS",
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Gangguan ketersediaan melalui request berlebihan",
+                  "type": "Denial of service",
+                  "description": "Request berulang atau payload besar dapat menghabiskan sumber daya aplikasi.",
+                  "mitigation": "Terapkan rate limiting, batas body request, timeout, dan pemantauan sumber daya.",
+                  "modelType": "STRIDE",
+                  "id": "649d3a92-6adf-4852-a4f8-7d8497e60673"
+                },
+                {
+                  "status": "Open",
+                  "severity": "High",
+                  "title": "Manipulasi input berbahaya",
+                  "type": "Tampering",
+                  "description": "Input yang dibuat khusus dapat mengeksploitasi kelemahan validasi atau logika aplikasi.",
+                  "mitigation": "Validasi dan normalisasi input di server serta gunakan query terparameterisasi.",
+                  "modelType": "STRIDE",
+                  "id": "90d5ab9f-da75-4f2d-bfca-54300e78a41f"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "6c4c2ea8-14b9-4576-ab1e-4df45359fea0",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Percobaan akses atau serangan"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "98955225-08f1-4211-a9dc-8f346725adf6"
+            },
+            "target": {
+              "cell": "31cb11c7-a077-4ab4-8e7d-a66767516e83"
+            },
+            "vertices": [
+              {
+                "x": 320,
+                "y": 440
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "reviewer": "",
+    "diagramTop": 0,
+    "threatTop": 17
+  },
+  "version": "2.6.2"
+}
