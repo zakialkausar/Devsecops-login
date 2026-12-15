@@ -39,11 +39,17 @@ async function fetchJson(url) {
     return response.json();
 }
 
-function createCell(value) {
+
+function createCell(value, column) {
     const cell = document.createElement('td');
-    cell.textContent = value === null || value === undefined
+
+    const displayValue = column === 'created_at'
+        ? formatWIB(value)
+        : value;
+
+    cell.textContent = displayValue === null || displayValue === undefined
         ? '-'
-        : String(value);
+        : String(displayValue);
 
     return cell;
 }
@@ -64,7 +70,7 @@ function renderTable(tableId, rows, columns, emptyMessage) {
             const row = document.createElement('tr');
 
             columns.forEach(column => {
-                row.appendChild(createCell(item[column]));
+                row.appendChild(createCell(item[column], column));
             });
 
             fragment.appendChild(row);
@@ -92,6 +98,30 @@ function renderStats(stats) {
             : '-'
     );
 }
+
+function formatWIB(value) {
+    if (!value) return '-';
+
+    // Timestamp SQLite: YYYY-MM-DD HH:mm:ss (UTC)
+    const normalized = String(value).replace(' ', 'T') + 'Z';
+    const date = new Date(normalized);
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+    }).format(date).replace(/\./g, ':');
+}
+
 
 async function loadDashboard() {
     refreshButton.disabled = true;
@@ -149,8 +179,11 @@ async function loadDashboard() {
         );
 
         showMessage(
-            `Data berhasil diperbarui. Terakhir diperbarui: ${new Date().toLocaleTimeString('id-ID')}`,
-            'success'
+            `Data berhasil diperbarui. Terakhir diperbarui: ${new Date().toLocaleTimeString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    hourCycle: 'h23'
+})}`,            
+'success'
         );
     } catch (error) {
         console.error('[ADMIN DASHBOARD]', error);
