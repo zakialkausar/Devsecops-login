@@ -1,0 +1,33 @@
+services:
+  devsecops-login-hardened:
+    image: devsecops-login:current-test
+    container_name: devsecops-login-hardened
+    restart: "no"
+
+    ports:
+      - "18081:3000"
+
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_PATH: /app/database/users.db
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET wajib diatur}"
+
+    user: "1000:1000"
+
+    read_only: true
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    tmpfs:
+      - /app/database:rw,noexec,nosuid,size=64m,uid=1000,gid=1000,mode=0700
+      - /tmp:rw,noexec,nosuid,size=16m,uid=1000,gid=1000,mode=0700
+
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 64
+
